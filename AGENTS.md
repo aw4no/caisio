@@ -1,0 +1,30 @@
+# For AI assistants
+
+Goal: a cheap graphing calculator for low-income students in Vietnam, built from an fx-880BTG clone (about 200,000 VND)
+with an ESP32-S3 driving its original screen and keypad.
+
+## Proven on one real unit
+- Pins: RESET=7, RSTB=8, A0=9, CSB=10, SDA=11, CLK=12, VCC=3V3, GND=GND.
+- `CasioST75256 lcd(10, 9, 8, 12, 11, &lcdSpi);` (order: CS, A0, RSTB, CLK, SDA) with `SPIClass lcdSpi(FSPI);`
+- Hold IO7 LOW before driving the screen, or two chips fight over the same wires.
+- The owner reported every stage of `screen_takeover_test` working, including text from the ESP32.
+- Toolchain: Arduino IDE 2.3.11, esp32 core 3.3.12, library 1.8.0 with the `HEX` fix.
+
+## Not proven
+- Whether the IO13/IO14 wire to the ribbon VCC pad is needed. Keep setting both HIGH until tested.
+- SPI above 1 MHz. Demo frame rate on the real screen. Battery life.
+- The keypad: layout of the matrix, and where KPO4 and KPO5 are.
+- Everything in `pcb-untested/`.
+- `casio_screen_recorder` was only ever run with two broken wires, so its output from that time is not evidence.
+
+## Next steps
+1. Find all KPI/KPO pads and wire them. Avoid GPIO 26-37 (flash and PSRAM), and 0, 3, 45, 46 (boot pins).
+2. Scan the matrix with RESET held low and map each key.
+3. Expression input, graphing, zoom and trace on 192 x 63.
+4. LiPo, protected charger, regulator, fitting it in the case.
+
+## Working with the owner
+- Ask for a measurement before suggesting rewiring. Most time was lost to theories.
+- Test screens on a computer: the library's `extras/host_test` stubs compile sketches so you can save each frame.
+- No multimeter was available, so `wiring_check` does that job.
+- Keep it free of cameras and radio features. It must not become an exam cheating tool.
