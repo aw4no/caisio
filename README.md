@@ -56,6 +56,8 @@ soldering, so a joint looks perfect but does not conduct.
 | Sketch | What it does |
 |---|---|
 | `wiring_check` | Start here. Finds wiring faults, then shows Hello |
+| `screen_template` | **Copy this to make your own screens.** Includes `MathText.h` for symbols, powers and fractions |
+| `esp32_features` | Chip, memory, saving to flash, two cores, temperature, contrast. Not yet run on the real board |
 | `wire_check` | Shorter check of the five screen wires |
 | `screen_hello` | Smallest working example |
 | `hard_maths_demo` | Ten live screens: free body diagram, beam, ODEs, Fourier, 3D surface, chaos, Mandelbrot |
@@ -67,6 +69,9 @@ soldering, so a joint looks perfect but does not conduct.
 
 - [docs/HARDWARE.md](docs/HARDWARE.md): pads, ribbon, screen commands, measurements
 - [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): blank screen and upload problems
+- [docs/SCREEN_GUIDE.md](docs/SCREEN_GUIDE.md): how to draw clean maths on this screen
+- [tools/preview/](tools/preview/preview.py): see a sketch's screens on a computer, without the calculator
+- [tools/pcb/](tools/pcb/): the scripts that generate the PCB
 - [AGENTS.md](AGENTS.md): summary for AI assistants, with what is proven and what is not
 - [pcb-untested/](pcb-untested/): the custom board
 
