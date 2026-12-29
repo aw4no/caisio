@@ -57,6 +57,7 @@ soldering, so a joint looks perfect but does not conduct.
 |---|---|
 | `wiring_check` | Start here. Finds wiring faults, then shows Hello |
 | `screen_template` | **Copy this to make your own screens.** Includes `MathText.h` for symbols, powers and fractions |
+| `ai_screen` | **Paste any AI's answer and see it on the screen.** No code needed, see [docs/ANY_AI.md](docs/ANY_AI.md) |
 | `maths_symbols` | Every symbol group, then formulas from 35 topics: calculus, statics, dynamics, circuits, quantum and more |
 | `esp32_features` | Chip, memory, saving to flash, two cores, temperature, contrast. Not yet run on the real board |
 | `wire_check` | Shorter check of the five screen wires |

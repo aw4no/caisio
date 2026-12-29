@@ -31,12 +31,16 @@ class MathText {
   void mathSmall(int x, int y, const char *s, uint8_t color = 3) { run(s, x, y + 4, 1, color, true); }
   Box mathBox(const char *s, int small = 0) { int p = bad; Box b = run(s, 0, 0, small, 0, false); bad = p; return b; }
   int problems() const { return bad; }              // unknown commands, missing symbols and clipped formulas so far
+  const char *lastProblem() const { return unknown; }
 
   // ---------- plain text ----------
   int text(int x, int y, const char *s, uint8_t color = 3) { return plain(x, y, s, color, true); }
   int textf(int x, int y, const char *format, ...) __attribute__((format(printf, 4, 5))) {
     char b[80]; va_list a; va_start(a, format); vsnprintf(b, sizeof b, format, a); va_end(a);
     return text(x, y, b);
+  }
+  int raw(int x, int y, const char *s, uint8_t color = 3, bool draw = true) {     // no _ or ^ handling
+    while (*s) x += glyph(next(s), x, y + 6, 0, color, draw).w; return x;
   }
   int width(const char *s) { return plain(0, 0, s, 0, false); }
   void centered(int y, const char *s, uint8_t color = 3) { text((192 - width(s)) / 2, y, s, color); }
@@ -75,7 +79,7 @@ class MathText {
   struct Command { const char *name; uint16_t code; uint8_t kind; };
   static const int MAX_COLS = 10, MAX_ROWS = 8, MAX_DEPTH = 20;
   CasioST75256 &lcd;
-  int bad = 0, depth = 0;
+  int bad = 0, depth = 0; char unknown[24] = "";
   bool bold = false, words = false;                 // \mathbf, and \text where spaces count
 
   static int imax(int a, int b) { return a > b ? a : b; }
@@ -105,7 +109,7 @@ class MathText {
       return {bold ? 7 : 6, strchr("acegmnopqrsuvwxyz", c) ? 4 : 6, strchr("gpqy,;", c) ? 1 : 0};
     }
     if (!r) if (const BigGlyph *g = find(BIG_GLYPHS, c)) r = g->row;
-    if (!r) { bad++; if (d) lcd.drawRect(x, base - (lv ? 4 : 6), lv ? 3 : 5, lv ? 5 : 7, color); return {lv ? 4 : 6, lv ? 4 : 6, 0}; }
+    if (!r) { bad++; snprintf(unknown, sizeof unknown, "U+%04X", c); if (d) lcd.drawRect(x, base - (lv ? 4 : 6), lv ? 3 : 5, lv ? 5 : 7, color); return {lv ? 4 : 6, lv ? 4 : 6, 0}; }
     int up = 0, dn = 0, w = 0;
     for (int j = 0; j < n; j++) if (r[j]) {
       up = imax(up, line - j); dn = imax(dn, j - line);
@@ -343,7 +347,7 @@ class MathText {
     char name[14], cols[16] = ""; word(s, name, sizeof name);
     int len = strlen(name); if (len && name[len - 1] == '*') name[len - 1] = 0;
     if (!strcmp(name, "array")) word(s, cols, sizeof cols);
-    bool cases = !strcmp(name, "cases"), lines = oneOf(name, " aligned align split gathered "); uint16_t L = 0, R = 0;
+    bool cases = !strcmp(name, "cases"), lines = oneOf(name, " aligned align split gathered equation gather "); uint16_t L = 0, R = 0;
     if (!strcmp(name, "pmatrix")) L = '(', R = ')';
     else if (!strcmp(name, "bmatrix")) L = '[', R = ']';
     else if (!strcmp(name, "Bmatrix")) L = '{', R = '}';
@@ -408,9 +412,14 @@ class MathText {
       case '|': return glyph(0x2016, x, base, lv, color, d);
       default: return glyph((uint8_t)w[0], x, base, lv, color, d);
     }
+    if (oneOf(w, " tag label color textcolor ")) {   // not shown
+      char skip[24]; word(s, skip, sizeof skip); return none;
+    }
+    if (oneOf(w, " nonumber notag hline rm bf it mathstrut phantom left. null ")) return none;
+    if (!strcmp(w, "substack")) { spaces(s); return arg(s, x, base, lv, color, d); }
     if (!strcmp(w, "quad")) return {12, 0, 0};
     if (!strcmp(w, "qquad")) return {24, 0, 0};
-    if (oneOf(w, " displaystyle textstyle big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr middle limits nolimits ")) return none;
+    if (oneOf(w, " displaystyle textstyle scriptstyle big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr middle limits nolimits ")) return none;
     if (!strcmp(w, "frac") || !strcmp(w, "dfrac") || !strcmp(w, "cfrac")) return fraction(s, x, base, lv, lv, true, color, d);
     if (!strcmp(w, "tfrac")) return fraction(s, x, base, lv, 1, true, color, d);
     if (oneOf(w, " binom dbinom tbinom ")) {
@@ -512,7 +521,7 @@ class MathText {
     }
     if (!strcmp(w, "bmod")) { k = BIN; return letters(" mod ", x, base, lv, color, d); }
     if (!strcmp(w, "implies") || !strcmp(w, "iff")) { k = REL; return glyph(w[1] == 'm' ? 0x21D2 : 0x21D4, x, base, lv, color, d); }
-    if (!strcmp(w, "dots") || !strcmp(w, "ldots")) { if (d) for (int i = 0; i < 3; i++) lcd.drawPixel(x + 1 + 3 * i, base, color); return {10, 0, 0}; }
+    if (!strcmp(w, "dots") || !strcmp(w, "ldots") || !strcmp(w, "dotsc")) { if (d) for (int i = 0; i < 3; i++) lcd.drawPixel(x + 1 + 3 * i, base, color); return {10, 0, 0}; }
     if (!strcmp(w, "cdots") || !strcmp(w, "dotsb")) { if (d) for (int i = 0; i < 3; i++) lcd.drawPixel(x + 1 + 3 * i, base - (lv ? 2 : 3), color); return {10, 3, 0}; }
     const Command *table; int count = commands(table);
     for (int i = 0; i < count; i++) if (!strcmp(table[i].name, w)) {
@@ -521,7 +530,7 @@ class MathText {
       if (bigOperator(c)) { style = 1; return bigSymbol(c, x, base, lv, color, d); }
       return glyph(c, x, base, lv, color, d);
     }
-    bad++; if (d) lcd.drawRect(x, base - 6, 5, 7, color);
+    bad++; snprintf(unknown, sizeof unknown, "\\%s", w); if (d) lcd.drawRect(x, base - 6, 5, 7, color);
     return {6, 6, 0};
   }
   static int imin(int a, int b) { return a < b ? a : b; }

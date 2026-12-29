@@ -6,9 +6,10 @@
 Needs Python 3 with Pillow, g++ and git. The screen library is downloaded once into tools/preview/.cache.
 --times  seconds after start to photograph      --press  seconds at which BOOT is tapped
 --scale  size of each pixel (default 3)         --library  use your own copy of the library
+--text   an AI answer to show, for sketches/ai_screen (pages change every 9 s)
 The sketch must call its screen object `lcd`. Colours are a guess at the real panel; speed is not simulated.
 """
-import argparse, pathlib, subprocess, sys, tempfile
+import argparse, os, pathlib, subprocess, sys, tempfile
 from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -36,7 +37,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("sketch"); p.add_argument("--times", default="2"); p.add_argument("--press", default="")
     p.add_argument("-o", "--output", default="preview.png"); p.add_argument("--scale", type=int, default=3)
-    p.add_argument("--columns", type=int, default=2); p.add_argument("--library")
+    p.add_argument("--columns", type=int, default=2); p.add_argument("--library"); p.add_argument("--text")
     a = p.parse_args()
     ino = pathlib.Path(a.sketch).resolve()
     if ino.is_dir(): ino = ino / (ino.name + ".ino")
@@ -51,7 +52,9 @@ def main():
         r = subprocess.run(["g++", "-std=c++17", "-O1", "-w", "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined", f"-I{HERE/'stubs'}", f"-I{lib/'src'}", f"-I{ino.parent}",
                             str(d / "main.cpp"), str(lib / "src" / "CasioST75256.cpp"), "-o", str(d / "sim")], text=True, capture_output=True)
         if r.returncode: sys.exit(r.stderr[:4000])
-        r = subprocess.run([str(d / "sim")], capture_output=True, timeout=300)
+        r = subprocess.run([str(d / "sim")], capture_output=True, timeout=300,
+                           env={**os.environ, **({"PREVIEW_TEXT": a.text} if a.text else {})})
+        if a.text: print(r.stderr.decode(errors="replace").strip())
     size = 192 * 63
     if r.returncode or len(r.stdout) != size * len(times): sys.exit("The sketch crashed:\n" + r.stderr.decode(errors="replace")[-3000:])
     shades = [(200, 210, 190), (140, 150, 130), (85, 92, 78), (25, 28, 22)]; s, g = a.scale, 8

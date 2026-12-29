@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Send to calculator</title>
+<style>
+:root{--bg:#eef1ea;--card:#fff;--ink:#1d221b;--mute:#5b6457;--line:#c9d0c3;--go:#24502f}
+@media(prefers-color-scheme:dark){:root{--bg:#161a15;--card:#1f251e;--ink:#e9eee5;--mute:#a2ab9d;--line:#3a4238;--go:#8fd0a0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:24px 16px}
+main{max-width:720px;margin:auto;display:grid;gap:14px}h1{font-size:24px;margin:0}p{margin:0;color:var(--mute)}
+textarea{width:100%;height:46vh;min-height:220px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:14px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--go);color:var(--bg);border-color:var(--go);font-weight:600}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#status{min-height:3em;white-space:pre-wrap;color:var(--ink)}
+</style></head><body><main>
+<h1>Send to calculator</h1>
+<p>Paste an answer from any AI. Use its Copy button, so the maths comes along. Close the Arduino Serial Monitor first.</p>
+<textarea id="text" aria-label="AI answer" placeholder="Paste here"></textarea>
+<div class="row"><button class="go" id="send">Send</button><button id="back" disabled>Back</button><button id="next" disabled>Next</button><button id="auto" disabled>Stop or start turning</button><button id="prompt">Copy instructions for the AI</button></div>
+<div id="status" role="status"></div>
+</main><script>
+const $ = id => document.getElementById(id), say = t => $('status').textContent = t;
+const PROMPT = `Your answer will be shown on a calculator screen of 192 x 63 pixels: 4 short lines per page, about 30 characters per line.
+- Write Markdown with standard LaTeX maths. Start each step with a "# " heading of at most 24 characters. Each heading starts a new page.
+- Put every formula on its own line between $$ and $$. Use one = per formula where you can. Use align* for several lines.
+- Keep sentences very short. No tables, images, code blocks, emoji, links, \\newcommand or colours.
+- Matrices: at most 4 rows. Put the final answer alone in \\boxed{} under the heading "# Answer".
+- Check the maths before you answer.`;
+let port = null, heard = '', enc = new TextEncoder();
+async function listen(p) {
+  const dec = new TextDecoder();
+  try { while (p.readable) { const r = p.readable.getReader(); try { for (;;) { const { value, done } = await r.read(); if (done) return; heard = (heard + dec.decode(value, { stream: true })).slice(-2000); const l = heard.split('\n').filter(x => /^(OK|Too long)/.test(x)); if (l.length) say(l.slice(-2).join('\n')); } } finally { r.releaseLock(); } } }
+  catch (e) { say('The calculator was disconnected. Plug it in and press Send again.'); } finally { port = null; buttons(false); }
+}
+const buttons = on => ['back', 'next', 'auto'].forEach(b => $(b).disabled = !on);
+async function connect() {
+  if (port) return;
+  const p = await navigator.serial.requestPort(); if (!p.readable) await p.open({ baudRate: 115200 });
+  port = p; buttons(true); listen(p); await new Promise(r => setTimeout(r, 1500));      // the board may restart when opened
+}
+async function write(bytes) {
+  const w = port.writable.getWriter();
+  try { for (let i = 0; i < bytes.length; i += 256) { await w.write(bytes.slice(i, i + 256)); await new Promise(r => setTimeout(r, 15)); } } finally { w.releaseLock(); }
+}
+async function run(f) { try { await connect(); await f(); } catch (e) { say(e.name === 'NotFoundError' ? 'No port chosen.' : 'Could not reach the calculator. Close the Arduino Serial Monitor, then try again.\n' + e.message); } }
+$('send').onclick = () => {
+  const t = $('text').value.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').normalize('NFC');
+  if (!t.trim()) return say('Paste an answer first.');
+  const b = enc.encode(t); if (b.length > 16000) return say('Too long: ' + b.length + ' of 16000 bytes. Send it in parts.');
+  run(async () => { heard = ''; say('Sending...'); await write(new Uint8Array([2, ...b, 3])); });
+};
+$('next').onclick = () => run(() => write(new Uint8Array([14]))); $('back').onclick = () => run(() => write(new Uint8Array([15]))); $('auto').onclick = () => run(() => write(new Uint8Array([16])));
+$('prompt').onclick = async () => { try { await navigator.clipboard.writeText(PROMPT); say('Copied. Paste it to the AI before your question. It is optional, but gives neater pages.'); } catch { $('text').value = PROMPT; say('Copy the text in the box.'); } };
+if (!('serial' in navigator)) { say('This browser cannot talk to USB. Open this page in Chrome or Edge on a computer.'); $('send').disabled = true; }
+</script></body></html>

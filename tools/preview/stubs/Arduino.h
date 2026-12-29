@@ -30,7 +30,10 @@ inline float temperatureRead() { return 41.5f; }
 struct SerialStub : Print {
   using Print::write;
   size_t write(uint8_t c) override { fputc(c, stderr); return 1; }
-  void begin(int) {} void flush() {} int available() { return 0; }
+  void begin(int) {} void flush() {} void setRxBufferSize(int) {}
+  FILE *in = getenv("PREVIEW_TEXT") ? fopen(getenv("PREVIEW_TEXT"), "rb") : nullptr; int state = 0, held = -1;   // text for ai_screen
+  int available() { if (!in) return 0; if (state == 0 || state == 2) return 1; held = held < 0 ? fgetc(in) : held; if (held < 0) { state = 2; } return 1; }
+  int read() { if (state == 0) { state = 1; return 2; } if (state == 2) { fclose(in); in = nullptr; return 3; } int c = held; held = -1; return c; }
   int printf(const char *f, ...) { va_list a; va_start(a, f); int n = vfprintf(stderr, f, a); va_end(a); return n; }
 };
 extern SerialStub Serial;

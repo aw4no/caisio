@@ -40,7 +40,7 @@ Use the command, or type the character itself.
 **Large operators:** ∫ `\int` · ∬ `\iint` · ∭ `\iiint` · ∮ `\oint` · ∯ `\oiint` · ∰ `\oiiint` · ∑ `\sum` · ∏ `\prod` · ∐ `\coprod`
 
 Every other character in these Unicode blocks that the X11 6x12 font has also works when typed: Latin-1, Greek, letterlike symbols,
-arrows, mathematical operators, technical and geometric shapes. That makes about 1500 characters.
+arrows, mathematical operators, technical and geometric shapes. That makes about 1600 characters, including all Vietnamese letters.
 
 ## Limits
 
