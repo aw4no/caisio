@@ -13,7 +13,7 @@ From one unit, board `NEW SCI-2401,VER:05`, `24/Jan-2024`. "Measured" means we s
 ## Screen signals
 
 - SPI mode 0. A0 low means command, high means data.
-- We used 200 kHz to 1 MHz. Faster is untested on this unit.
+- Use **250 kHz with the weakest pin drive**. At 1 MHz with long wires, some data was lost and bits of the last page stayed on.
 - With the calculator on and idle: RSTB=1, A0=1, CSB=0, SDA=0, CLK=0. **Measured.**
 - With RESET held low, all five screen signals are released, so the ESP32 can drive them. **Measured.**
 - Start of the recorded startup commands, which match the library: `E3, E1, 30, 94, AE, 20 0B, 81 3B 01, 31`. **Measured.**

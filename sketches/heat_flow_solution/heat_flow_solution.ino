@@ -4,6 +4,7 @@
 #include <SPI.h>
 #include <CasioST75256.h>
 #include <math.h>
+#include "driver/gpio.h"
 
 SPIClass lcdSpi(FSPI);
 CasioST75256 lcd(10, 9, 8, 12, 11, &lcdSpi);   // CS, A0, RSTB, CLK, SDA
@@ -150,7 +151,8 @@ void setup() {
   for (int p : {13, 14}) { pinMode(p, OUTPUT); digitalWrite(p, HIGH); }  // same as the test that worked
   pinMode(0, INPUT_PULLUP);
   delay(200);
-  lcd.begin(1000000);
+  lcd.begin(250000);                                                   // slower and softer signals for long wires
+  for (int p : {8, 9, 10, 11, 12}) gpio_set_drive_capability((gpio_num_t)p, GPIO_DRIVE_CAP_0);
   started = millis();
 }
 
@@ -168,6 +170,10 @@ void loop() {
     char s[8]; snprintf(s, sizeof s, "%d-%d", page + 1, COUNT);
     int x = 190 - 4 * strlen(s); for (char *p = s; *p; p++) x += tiny(x, 2, *p, 0);
   }
-  lcd.display();
+  static int lastPage = -1, repeats = 0; static uint32_t lastFull = 0;     // the screen cannot report lost data,
+  if (page != lastPage) { lastPage = page; repeats = 2; }                  // so send everything twice on a new page
+  bool full = repeats > 0 || millis() - lastFull > 1000;                   // and again every second to repair it
+  if (full) { lastFull = millis(); if (repeats) repeats--; }
+  lcd.display(full);
   delay(15);
 }

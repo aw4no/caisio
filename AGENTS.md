@@ -11,13 +11,13 @@ with an ESP32-S3 driving its original screen and keypad.
 - Toolchain: Arduino IDE 2.3.11, esp32 core 3.3.12, library 1.8.0 with the `HEX` fix.
 
 ## Making screens
-Read `docs/SCREEN_GUIDE.md` first. Copy `sketches/screen_template`, then always render and look at the result before
+Read `docs/SCREEN_GUIDE.md` and `docs/MATHS_SYMBOLS.md` first. Write maths as LaTeX with `m.mathCentered` or `m.math`. Copy `sketches/screen_template`, then always render and look at the result before
 handing it over: `python3 tools/preview/preview.py sketches/NAME --times 1,9,18 -o out.png`
 
 ## Not proven
 - `sketches/esp32_features` on real hardware. It has only run in the preview tool, which fakes the chip's values.
 - Whether the IO13/IO14 wire to the ribbon VCC pad is needed. Keep setting both HIGH until tested.
-- SPI above 1 MHz. Demo frame rate on the real screen. Battery life.
+- SPI above 250 kHz is not reliable with our long wires. Demo frame rate on the real screen. Battery life.
 - The keypad: layout of the matrix, and where KPO4 and KPO5 are.
 - Everything in `pcb-untested/`.
 - `casio_screen_recorder` was only ever run with two broken wires, so its output from that time is not evidence.

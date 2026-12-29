@@ -4,6 +4,7 @@
 #include <SPI.h>
 #include <CasioST75256.h>
 #include <math.h>
+#include "driver/gpio.h"
 
 SPIClass lcdSpi(FSPI);
 CasioST75256 lcd(10, 9, 8, 12, 11, &lcdSpi);   // CS, A0, RSTB, CLK, SDA
@@ -268,13 +269,23 @@ const Scene SCENES[] = {sceneIncline, sceneBeam, sceneOscillator, sceneSlope, sc
 const int COUNT = sizeof SCENES / sizeof SCENES[0];
 int current = 0; uint32_t started = 0; bool fresh = true, wasDown = false;
 
+// Sends the picture. The screen cannot report lost data, so a new page is sent whole twice, then again every second.
+void show(int page) {
+  static int last = -1, repeats = 0; static uint32_t lastFull = 0;
+  if (page != last) { last = page; repeats = 2; }
+  bool full = repeats > 0 || millis() - lastFull > 1000;
+  if (full) { lastFull = millis(); if (repeats) repeats--; }
+  lcd.display(full);
+}
+
 void setup() {
   digitalWrite(7, LOW); pinMode(7, OUTPUT); digitalWrite(7, LOW);     // Casio chip off
   delay(200);
   for (int p : {13, 14}) { pinMode(p, OUTPUT); digitalWrite(p, HIGH); }  // same as the test that worked
   pinMode(0, INPUT_PULLUP);
   delay(200);
-  lcd.begin(1000000);
+  lcd.begin(250000);                                                     // slow, gentle signals suit long wires
+  for (int p : {8, 9, 10, 11, 12}) gpio_set_drive_capability((gpio_num_t)p, GPIO_DRIVE_CAP_0);
 }
 
 void loop() {
@@ -285,5 +296,5 @@ void loop() {
   bool first = fresh; if (first) { started = now; fresh = false; }
   lcd.clear();
   SCENES[current]((now - started) / 1000.0f, first);
-  lcd.display();
+  show(current);
 }

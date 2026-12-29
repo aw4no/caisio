@@ -9,6 +9,11 @@
 3. **Suspect enamelled wire.** Scrape it bright and coat it with solder, or use plastic-insulated wire.
 4. **"Sent" messages prove nothing.** The screen never answers, so the ESP32 cannot tell whether it received anything.
 
+## Bits of the previous page stay on the screen
+
+Some data was lost on the wires. Changing 1 MHz to 250 kHz, using the weakest pin drive and resending the whole picture
+once a second gave a clean screen on our unit. All the sketches now do this. If it comes back, shorten the wires, CLK and GND first.
+
 ## `HEX` error when compiling CasioST75256 1.8.0
 
 `CasioST75256.cpp` has a variable called `HEX`, which Arduino already defines. Add this line just above

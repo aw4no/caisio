@@ -3,6 +3,7 @@
 // Pages change by themselves. BOOT button = next page.
 #include <SPI.h>
 #include <CasioST75256.h>
+#include "driver/gpio.h"
 #include <Preferences.h>
 #include "MathText.h"
 
@@ -82,13 +83,23 @@ void pageContrast(float t) {
 }
 
 int page = 0; uint32_t started = 0; bool wasDown = false;
+// Sends the picture. The screen cannot report lost data, so a new page is sent whole twice, then again every second.
+void show(int page) {
+  static int last = -1, repeats = 0; static uint32_t lastFull = 0;
+  if (page != last) { last = page; repeats = 2; }
+  bool full = repeats > 0 || millis() - lastFull > 1000;
+  if (full) { lastFull = millis(); if (repeats) repeats--; }
+  lcd.display(full);
+}
+
 void setup() {
   digitalWrite(7, LOW); pinMode(7, OUTPUT); digitalWrite(7, LOW);        // calculator's own chip off, always first
   delay(200);
   for (int p : {13, 14}) { pinMode(p, OUTPUT); digitalWrite(p, HIGH); }  // optional screen power wire
   pinMode(0, INPUT_PULLUP);
   delay(200);
-  lcd.begin(1000000);
+  lcd.begin(250000);                                                     // slow, gentle signals suit long wires
+  for (int p : {8, 9, 10, 11, 12}) gpio_set_drive_capability((gpio_num_t)p, GPIO_DRIVE_CAP_0);
   saved.begin("calc", false);
   starts = saved.getUInt("starts", 0) + 1; saved.putUInt("starts", starts);
   measureCores();
@@ -110,6 +121,6 @@ void loop() {
     case 4: pageTemperature(); break;
     case 5: pageContrast((millis() - started) / 1000.0f); break;
   }
-  lcd.display();
+  show(page);
   delay(30);
 }

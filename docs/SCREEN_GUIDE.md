@@ -42,22 +42,22 @@ Never write text in grey 1.
 
 ## Maths text
 
-`MathText.h` takes normal UTF-8:
+`MathText.h` reads **LaTeX**. Use a raw string, `R"(...)"`, so backslashes do not need doubling:
 
 ```cpp
-m.text(4, 14, "u_t = 3u_{xx}   0<x<π");   // _ lowers, ^ raises, {} groups
-m.text(4, 27, "e^{-27t} sin 3x");
-int x = m.fraction(4, 50, "dy", "dx");      // returns the next free x
-m.text(x, 47, "= x-y");
+m.mathCentered(37, R"(\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2})");   // centred on row 37, below a title
+int x = m.math(4, 20, R"(m\ddot{x} + kx = 0)");                                // y is the top of a capital letter
+MathText::Box b = m.mathBox(R"(\frac{a}{b})");                                 // size: b.w wide, b.up above, b.dn below
 ```
 
-It has θ μ π Σ ω ∞ ± ° λ β → α γ Δ φ σ ∂ ≤ ≥ ≠ · ≈ ∫, plus `root`, `integral`, `title`, `box` and `arrow`.
-Unknown symbols leave a blank space, so check the preview. The small raised and lowered font has digits, all lowercase
-letters and most symbols, but not these capitals: G H I J K O Q S U W X Y Z.
+`mathCentered` switches to the small font when a formula is too wide or tall. Leave `m.mathBox(...).up` rows free above
+the baseline, which is y + 6. For plain lines, `m.text(4, 14, "0 ≤ x ≤ π, u_t = 3u_{xx}")` takes symbols typed directly.
+Anything unknown shows as an empty box and raises `m.problems()`. **Full list: [MATHS_SYMBOLS.md](MATHS_SYMBOLS.md).**
 
 ## Animation
 
-- Draw the **whole** frame every time: `lcd.clear()`, draw, `lcd.display()`. The library sends only what changed.
+- Draw the **whole** frame every time: `lcd.clear()`, draw, then `show(page)` from the template. It sends only what
+  changed, plus the whole picture now and then, because the screen cannot report lost data.
 - Work out positions from **time**, not from a frame counter. Speed then stays right when frames are slow.
 - Use `float` and `sinf`, `expf`, `sqrtf`. The ESP32-S3 handles `float` in hardware but not `double`.
 - For differential equations use RK4 with small steps. Show a quantity that should stay constant, such as energy, as a check.
@@ -67,6 +67,6 @@ letters and most symbols, but not these capitals: G H I J K O Q S U W X Y Z.
 ## Do not
 
 - Drive the screen before holding IO7 LOW.
-- Go above 1 MHz SPI, or far from contrast 123, without testing on the real unit.
+- Go above 250 kHz SPI with long hand-soldered wires, or far from contrast 123, without testing on the real unit.
 - Say the calculator "solved" something when the page is a prepared solution.
 - Add Wi-Fi, Bluetooth, a camera or hidden notes. This must stay an honest learning tool.
