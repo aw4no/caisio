@@ -186,7 +186,7 @@ inline void Calc::run() {
   bool boot = digitalRead(0) == LOW;
   if (inCasio) {
     while (Serial.available()) Serial.read();
-    if (casioNineHeld() || boot) { inCasio = false; startEsp32(); while (digitalRead(0) == LOW) delay(10); bootWas = false; }
+    if (casioKeyHeld('9') || boot) casioReturn();
     return;
   }
   if (boot && !bootWas) { bootSince = millis(); bootHeld = false; }                  // BOOT: tap = menu, hold = normal calculator

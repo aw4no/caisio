@@ -13,13 +13,13 @@ calculator's own chip does not touch the keys.
 
 ![Wiring](keypad-wiring-map.png)
 
-- `Keypad.h` in `sketches/ai_screen` reads these 25 keys. It has passed in simulation only so far.
+- `Keys.h` in `sketches/ai_screen` reads these 25 keys. It has passed in simulation only so far.
 - `key_finder` finds which two pins a key joins. `keypad_check` tests every wire, then maps all keys.
 - KPO3 reads low by itself, probably because the calculator's chip pulls it down weakly. It is not a short: its keys work.
 
 ## How few wires?
 
-These are on top of the screen, power and RESET wires. `Keypad.h` needs no change: keys without wires simply do nothing.
+These are on top of the screen, power and RESET wires. `Keys.h` needs no change: keys without wires simply do nothing.
 
 | Keys you get | Wires | Pads |
 |---|---|---|

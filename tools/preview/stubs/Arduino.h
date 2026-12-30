@@ -59,10 +59,11 @@ struct SerialStub : Print {
   int printf(const char *f, ...) { va_list a; va_start(a, f); int n = vfprintf(stderr, f, a); va_end(a); return n; }
 };
 extern SerialStub Serial;
+void simRestart();
 struct EspStub {                                // invented but believable values
   const char *getChipModel() { return "ESP32-S3"; } int getChipCores() { return 2; } uint32_t getCpuFreqMHz() { return 240; }
   uint32_t getFlashChipSize() { return 16u << 20; } uint32_t getHeapSize() { return 340000; } uint32_t getFreeHeap() { return 250000; }
-  uint32_t getPsramSize() { return 8u << 20; } uint32_t getFreePsram() { return 8000000; } void restart() { exit(0); }
+  uint32_t getPsramSize() { return 8u << 20; } uint32_t getFreePsram() { return 8000000; } void restart() { simRestart(); }
 };
 extern EspStub ESP;
 #define pdPASS 1

@@ -7,7 +7,8 @@ int line = 0; const int LINES = 6;      // which line is chosen
 float zoom = 1;
 
 // ---------- 1. WHAT EACH KEY DOES ----------
-const char HOLD_KEYS[] = "09";          // keys that also do something when held. Their tap counts when you let go
+extern const char HOLD_KEYS[] = "09";   // keys that also do something when held. Their tap counts when you let go
+extern const char RETURN_KEY = '9';     // hold this in the normal calculator to come back (1 to 9)
 
 void onKey(char k) {                    // a tap. Other keys repeat while held
   switch (k) {

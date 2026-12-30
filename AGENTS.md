@@ -22,12 +22,17 @@ To show an answer or a worked solution, write normal Markdown with LaTeX and fol
 For a new sketch or animation, read `docs/SCREEN_GUIDE.md` and `docs/MATHS_SYMBOLS.md` first. Write maths as LaTeX with `m.mathCentered` or `m.math`. Copy `sketches/screen_template`, then always render and look at the result before
 handing it over: `python3 tools/preview/preview.py sketches/NAME --times 1,9,18 -o out.png`
 
+## Never do this
+- Never set IO13 or IO14 LOW. That pad is joined to 3V3, so it is a short circuit, not a power switch.
+- Do not restart the screen by hand after Casio mode. Use `casioReturn()`, which restarts the ESP32.
+- Do not keep received text through a swap.
+
 ## Not proven
 - `sketches/esp32_features` on real hardware. It has only run in the preview tool, which fakes the chip's values.
 - Whether the IO13/IO14 wire to the ribbon VCC pad is needed. Keep setting both HIGH until tested.
 - SPI above 250 kHz is not reliable with our long wires. Demo frame rate on the real screen. Battery life.
 - The rest of the keypad: KPI1 and KPI2 wires, and where KPO4 and KPO5 are. See `docs/KEYPAD.md` for the 24 keys found.
-- `sketches/calc_os` and `Keypad.h` on the real unit, and swapping back from the normal calculator by holding 9 (`CasioMode.h`).
+- `sketches/calc_os` and `Keys.h` on the real unit, and swapping back from the normal calculator by holding 9 (`CasioMode.h`).
 - Everything in `pcb-untested/`.
 - `casio_screen_recorder` was only ever run with two broken wires, so its output from that time is not evidence.
 

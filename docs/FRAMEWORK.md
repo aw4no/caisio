@@ -89,6 +89,7 @@ Only `draw()` is required.
 1. Never wait: no `delay()` and no long loops in an app. For time, compare `millis()` in `tick()`.
 2. Never call `lcd.display()`, `lcd.begin()`, `pinMode()` or `digitalWrite()` on pins 5 to 18, 39, 40, 42 or 44.
    The framework needs them, and pin 7 stops two chips fighting over the same wires.
+   Never set 13 or 14 LOW: that is a short circuit. Coming back from the normal calculator restarts the ESP32, on purpose.
 3. `draw()` only draws. Do not change values or open menus in it.
 4. Text for the screen goes in `snprintf(buffer, sizeof buffer, ...)`, never `sprintf` or `String`.
 5. Stay inside 192 x 63 and check in the picture that no text is cut off at the right. Under a title you have rows 11 to 62: four lines of text.

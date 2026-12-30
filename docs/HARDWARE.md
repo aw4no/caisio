@@ -47,7 +47,8 @@ If you use the bare screen on another board, include those capacitors. We did no
 - **Just below the ribbon:** feeds the screen. It read as powered even with the main chip held in reset.
 
 Our working unit also has a wire from IO13/IO14 to the ribbon pad, and the sketches set those pins HIGH. It is probably
-not needed, but we have not tested without it. If the screen stays blank and `wiring_check` passes, try adding it.
+not needed, but we have not tested without it. **Never set IO13 or IO14 LOW:** the pad is already fed from 3V3, so that is a
+short circuit through the ESP32's pins. It cannot power-cycle the screen. If the screen stays blank and `wiring_check` passes, try adding it.
 
 ## Keypad pads (key map: [KEYPAD.md](KEYPAD.md))
 

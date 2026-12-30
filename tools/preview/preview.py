@@ -21,6 +21,7 @@ MAIN = r'''
 #include <Arduino.h>
 #include <SPI.h>
 #include <Ticker.h>
+#include <unistd.h>
 #include "%s"
 SPIClass SPI; SerialStub Serial; EspStub ESP;
 static const double SHOTS[] = {%s}, TAPS[] = {%s -1};
@@ -44,7 +45,15 @@ void simWait(double us) {
     if (++taken == sizeof SHOTS / sizeof SHOTS[0]) { fflush(stdout); _Exit(0); }
   }
 }
-int main() { setup(); for (;;) { double t = now_; loop(); simWait(now_ - t < 5000 ? 5000 : 0); } }
+// A restart starts the program afresh, as on the real chip: only the clock and the picture count go on.
+void simRestart() {
+  fflush(stdout); unsetenv("PREVIEW_TEXT"); char a[40], b[20]; snprintf(a, sizeof a, "%%.0f", now_ + 300000); snprintf(b, sizeof b, "%%zu", taken);
+  fprintf(stderr, "[restart at %%.1f s]\n", now_ / 1e6); execl("/proc/self/exe", "sim", a, b, (char *)nullptr); _Exit(9);
+}
+int main(int argc, char **argv) {
+  if (argc > 2) { now_ = atof(argv[1]); taken = atoi(argv[2]); }
+  setup(); for (;;) { double t = now_; loop(); simWait(now_ - t < 5000 ? 5000 : 0); }
+}
 '''
 
 ROWS, COLS = (44, 17, 18, 15, 16), (42, 39, 40, 6, 5)

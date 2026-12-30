@@ -28,6 +28,12 @@ once a second gave a clean screen on our unit. All the sketches now do this. If 
 A name in the code is one that Arduino already uses, such as `BIN` or `HEX`. Early copies of `MathText.h` had this mistake, so
 download the current ones. The preview tool now catches most of these.
 
+## The screen does not come back after swapping modes a few times
+
+Seen with a sketch that set IO13 and IO14 LOW on every swap to "power-cycle" the screen. That pad is joined to 3V3, so it is
+a short circuit (the likely cause, not measured). Unplug USB once, then use the current `CasioMode.h`: it leaves those pins
+HIGH and comes back by restarting the ESP32. `ai_screen` also restarts when BOOT is held for 2 seconds.
+
 ## Upload problems
 
 - **No port:** choose it again in Tools > Port. Every newly opened sketch forgets it.
