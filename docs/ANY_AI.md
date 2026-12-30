@@ -7,6 +7,8 @@ AI does not need to know anything about this screen.
 2. Download `tools/send/index.html` and open it in Chrome or Edge on a computer.
 3. Copy the answer with the AI's own **Copy** button, paste it, press **Send** and choose the USB port.
 
+On the calculator: **6** or DOWN = next, **4** = back, **0** = first page, **5** = turn pages by itself on or off.
+
 It wraps text, breaks long formulas at = or +, splits tall pages, and reports any symbol it could not draw. English and
 Vietnamese work. For neater pages, first give the AI the short instructions in [PROMPT.txt](PROMPT.txt) (there is a button for it).
 

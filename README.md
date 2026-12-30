@@ -13,7 +13,7 @@ calculator for students in Vietnam who cannot afford a TI. Free to use, copy and
 |---|---|
 | ESP32 draws on the original screen | **Works** on one real unit |
 | Maths and graphing demos | Written; every screen checked in simulation |
-| Reading the original keypad | Not started |
+| Reading the original keypad | **24 keys found** on one real unit, see [docs/KEYPAD.md](docs/KEYPAD.md). Arrows and two rows still missing |
 | Calculator software (typing in your own functions) | Not started |
 | Battery and fitting it in the case | Not started |
 | Custom 67 x 100 mm PCB | **Designed, never built or tested.** See the warning below |
@@ -60,6 +60,8 @@ soldering, so a joint looks perfect but does not conduct.
 | `ai_screen` | **Paste any AI's answer and see it on the screen.** No code needed, see [docs/ANY_AI.md](docs/ANY_AI.md) |
 | `maths_symbols` | Every symbol group, then formulas from 35 topics: calculus, statics, dynamics, circuits, quantum and more |
 | `esp32_features` | Chip, memory, saving to flash, two cores, temperature, contrast. Not yet run on the real board |
+| `key_finder` | Shows which two pins each key joins |
+| `keypad_check` | Tests every keypad wire, then maps the keys |
 | `wire_check` | Shorter check of the five screen wires |
 | `screen_hello` | Smallest working example |
 | `hard_maths_demo` | Ten live screens: free body diagram, beam, ODEs, Fourier, 3D surface, chaos, Mandelbrot |

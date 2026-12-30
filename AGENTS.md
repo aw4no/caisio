@@ -19,13 +19,13 @@ handing it over: `python3 tools/preview/preview.py sketches/NAME --times 1,9,18 
 - `sketches/esp32_features` on real hardware. It has only run in the preview tool, which fakes the chip's values.
 - Whether the IO13/IO14 wire to the ribbon VCC pad is needed. Keep setting both HIGH until tested.
 - SPI above 250 kHz is not reliable with our long wires. Demo frame rate on the real screen. Battery life.
-- The keypad: layout of the matrix, and where KPO4 and KPO5 are.
+- The rest of the keypad: KPI1 and KPI2 wires, and where KPO4 and KPO5 are. See `docs/KEYPAD.md` for the 24 keys found.
 - Everything in `pcb-untested/`.
 - `casio_screen_recorder` was only ever run with two broken wires, so its output from that time is not evidence.
 
 ## Next steps
-1. Find all KPI/KPO pads and wire them. Avoid GPIO 26-37 (flash and PSRAM), and 0, 3, 45, 46 (boot pins).
-2. Scan the matrix with RESET held low and map each key.
+1. The owner is happy with the number keys for now and does not want more soldering. If he asks for more keys: avoid GPIO 26-37 (flash and PSRAM), and 0, 3, 45, 46 (boot pins).
+2. Use `Keypad.h` for input.
 3. Expression input, graphing, zoom and trace on 192 x 63.
 4. LiPo, protected charger, regulator, fitting it in the case.
 

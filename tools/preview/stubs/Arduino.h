@@ -14,7 +14,7 @@ using std::max; using std::min;
 #define constrain(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 #define sq(x) ((x) * (x))
 #define PI 3.1415926535897932
-enum { LOW = 0, HIGH = 1, INPUT = 1, OUTPUT = 3, INPUT_PULLUP = 5, INPUT_PULLDOWN = 9, MSBFIRST = 1, SPI_MODE0 = 0, FSPI = 0, HSPI = 1 };
+enum { LOW = 0, HIGH = 1, INPUT = 1, OUTPUT = 3, INPUT_PULLUP = 5, INPUT_PULLDOWN = 9, OUTPUT_OPEN_DRAIN = 0x13, MSBFIRST = 1, SPI_MODE0 = 0, FSPI = 0, HSPI = 1 };
 void simWait(double microseconds);              // moves the pretend clock
 double simNow();                                // microseconds
 int simPin(int pin);

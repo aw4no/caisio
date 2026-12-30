@@ -1,6 +1,7 @@
 // Shows any AI's answer on the calculator screen. Upload this once; no code is needed after that.
 // Then open tools/send/index.html in Chrome or Edge on the computer, paste the answer and press Send.
-// Pages turn by themselves. BOOT button: tap = next, hold = back.
+// Pages turn by themselves until you press a key.
+// Keys: 6 or DOWN or EXE = next, 4 or DEL = back, 0 = first page, 5 = turn by itself on or off. BOOT: tap = next, hold = back.
 // The answer lives in memory only and is gone when the power is cut. No Wi-Fi, no Bluetooth. Not for exams.
 // Arduino: ESP32S3 Dev Module, USB CDC On Boot: Enabled.
 #include <SPI.h>
@@ -9,6 +10,7 @@
 #include "driver/gpio.h"
 #include "MathText.h"
 #include "MathPage.h"
+#include "Keypad.h"
 #ifdef SET_LOOP_TASK_STACK_SIZE
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);            // deeply nested formulas need more room than the usual 8 KB
 #endif
@@ -17,10 +19,16 @@ SPIClass lcdSpi(FSPI);
 CasioST75256 lcd(10, 9, 8, 12, 11, &lcdSpi);    // CS, A0, RSTB, CLK, SDA
 MathText m(lcd);
 MathPage doc(lcd, m);
+Keypad keys;
 
 const int SECONDS = 9, MAX_TEXT = 16000;        // time per page, longest answer in bytes
 const char WELCOME[] = R"(# AI screen
 Ready. Open **tools/send** on the computer, paste an AI answer and press Send.
+
+# Keys
+- 6 = next, 4 = back
+- 0 = first page
+- 5 = auto on or off
 
 $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
 )";
@@ -64,12 +72,19 @@ void setup() {
   delay(200);
   lcd.begin(250000);                                                     // slow, gentle signals suit long wires
   for (int p : {8, 9, 10, 11, 12}) gpio_set_drive_capability((gpio_num_t)p, GPIO_DRIVE_CAP_0);
+  keys.begin();
   strcpy(text, WELCOME); pages = doc.open(text); go(0);
 }
 
 void loop() {
   readUsb();
   uint32_t now = millis();
+  switch (keys.pressed()) {
+    case '6': case KEY_DOWN: case KEY_EXE: automatic = false; go(page + 1); break;
+    case '4': case KEY_DELETE: automatic = false; go(page - 1); break;
+    case '0': automatic = false; go(0); break;
+    case '5': automatic = !automatic; started = millis(); break;
+  }
   bool down = digitalRead(0) == LOW;
   if (down && !wasDown) { pressed = now; held = false; }
   if (down && !held && now - pressed > 600) { held = true; go(page - 1); }

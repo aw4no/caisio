@@ -49,10 +49,10 @@ If you use the bare screen on another board, include those capacitors. We did no
 Our working unit also has a wire from IO13/IO14 to the ribbon pad, and the sketches set those pins HIGH. It is probably
 not needed, but we have not tested without it. If the screen stays blank and `wiring_check` passes, try adding it.
 
-## Keypad pads (not wired yet)
+## Keypad pads (key map: [KEYPAD.md](KEYPAD.md))
 
 Pads marked KPI1 to KPI7 and KPO0, KPO1, KPO2, KPO3 and KPO6 are visible on the back. **KPO4 and KPO5 have not been
-located.** The names suggest inputs and outputs of a key matrix. The key map is unknown.
+located.** The names suggest inputs and outputs of a key matrix.
 
 ## ESP32 board used
 
