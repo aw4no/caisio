@@ -1,0 +1,91 @@
+You are changing a small Arduino sketch for a home-made calculator (ESP32-S3, 192 x 63 pixel screen, 4 shades).
+Give me back the COMPLETE my_calculator.ino. Do not change or rewrite Easy.h or the other files. Keep my other keys and
+screens unless I ask. Then list what each key does in a short table.
+
+KEYS THAT WORK
+  '0' to '9'  '.'  '+'  '-'  '*'  '/'
+  KEY_INSERT (x10^)  KEY_EXE  KEY_DELETE  KEY_AC  KEY_FORMAT  KEY_SHIFT  KEY_VARIABLE  KEY_FUNCTION  KEY_CATALOG  KEY_DOWN
+Not wired: the real up, left, right, OK, HOME, SETTINGS, and the rows x to log and Ans to ). Use 8 2 4 6 as arrows.
+Only 0-9, '.' and KEY_INSERT are sure to be wired, so put important actions there.
+
+HOW KEYS ARE MAPPED
+  onKey(k)   a tap. Keys that are not in HOLD_KEYS repeat while held, which suits up and down.
+  onHold(k)  the key was held. Only for keys listed in HOLD_KEYS, for example "09" or "059". '0' and '9' take 0.9 s, others 0.55 s.
+  After any change call redraw().
+  swapToCasio() starts the normal calculator. Coming back is always: hold 9 there, or tap BOOT. That cannot be moved to
+  another key without changing CasioMode.h.
+
+HOW TO DRAW CLEANLY
+  drawScreen() draws everything from nothing each time. The screen is already empty. Never call lcd.clear(), lcd.display(),
+  lcd.begin(), delay(), pinMode() or digitalWrite(). Only draw in drawScreen(), never in onKey().
+  x is 0 to 191, y is 0 to 62. Colours: 0 empty, 1 light, 2 dark grey, 3 black. Use 3 for text and curves, 1 for axes.
+  m.title("Name", page, pages)      black bar, rows 0 to 9. Leave out the numbers if there is one page
+  m.text(x, y, "0 ≤ x ≤ π")          6 pixels per letter, so 31 letters at most. Rows y = 14, 27, 40, 53: four lines, never more
+  m.textf(x, y, "v = %.2f", v)      like printf
+  m.width("text")                   its width, to place it at the right or in the middle. m.centered(y, "text") does the middle
+  m.small(x, y, "hint", 2)          tiny, 4 pixels per letter, for hints at y = 56
+  m.mathCentered(37, R"(\frac{a}{b})")   LaTeX. One formula per screen at y = 37, or two at y = 24 and y = 50
+  lcd.drawLine(x0,y0,x1,y1,c)  drawPixel(x,y,c)  drawFastHLine(x,y,w,c)  drawFastVLine(x,y,h,c)  drawRect(x,y,w,h,c)
+  fillRect(x,y,w,h,c)  drawCircle(x,y,r,c)  fillCircle(x,y,r,c)
+  Chosen line: fillRect(0, y - 3, 192, 13, 3), then the text in colour 0.
+  Join graph points with drawLine. Keep graphs in rows 11 to 62 with constrain().
+  Check every line of text: x + 6 * letters must be 191 or less.
+
+DO NOT
+  use BIN, HEX, DEC, F, word, bit or degrees as names (Arduino owns them), use Wi-Fi, Bluetooth or a camera,
+  store notes for exams, or remove the "Not for exams" start screen.
+
+MY my_calculator.ino NOW:
+
+// MY CALCULATOR. Change the three parts below, or ask any AI to (give it AI_PROMPT.txt).
+// Arduino: ESP32S3 Dev Module, USB CDC On Boot: Enabled. Coin cells out.
+#include "Easy.h"
+
+int page = 0; const int PAGES = 3;      // which screen is showing
+int line = 0; const int LINES = 6;      // which line is chosen
+float zoom = 1;
+
+// ---------- 1. WHAT EACH KEY DOES ----------
+const char HOLD_KEYS[] = "09";          // keys that also do something when held. Their tap counts when you let go
+
+void onKey(char k) {                    // a tap. Other keys repeat while held
+  switch (k) {
+    case '8': if (page == 2) zoom *= 1.25f; else line = max(0, line - 1); break;             // up
+    case '2': if (page == 2) zoom /= 1.25f; else line = min(LINES - 1, line + 1); break;     // down
+    case '4': page = (page + PAGES - 1) % PAGES; break;                                      // left: page before
+    case '6': page = (page + 1) % PAGES; break;                                              // right: next page
+  }
+  redraw();
+}
+
+void onHold(char k) {                   // held for about a second
+  if (k == '9') swapToCasio();          // the normal calculator. Hold 9 there to come back
+  if (k == '0') { page = 0; line = 0; zoom = 1; redraw(); }
+}
+
+// ---------- 2. WHAT THE SCREEN SHOWS ----------
+void drawScreen() {
+  if (page == 0) {                      // a list to move through
+    static const char *const ITEM[LINES] = {"Mechanics", "Electricity", "Calculus", "Statistics", "Waves", "Heat"};
+    m.title("Topics", 1, PAGES);
+    int first = constrain(line - 1, 0, LINES - 4);
+    for (int i = 0; i < 4; i++) {
+      int y = 14 + 13 * i, n = first + i; bool chosen = n == line;
+      if (chosen) lcd.fillRect(0, y - 3, 192, 13, 3);
+      m.text(6, y, ITEM[n], chosen ? 0 : 3);
+    }
+  } else if (page == 1) {               // maths
+    m.title("Maths", 2, PAGES);
+    m.mathCentered(37, R"(x = \frac{-b \pm \sqrt{b^2-4ac}}{2a})");
+  } else {                              // a graph
+    m.title("y = sin x", 3, PAGES);
+    lcd.drawFastHLine(0, 37, 192, 1); lcd.drawFastVLine(96, 11, 52, 1);
+    int before = 0;
+    for (int x = 0; x < 192; x++) {
+      int y = 37 - lroundf(20 * sinf((x - 96) / (15.0f * zoom)));
+      if (x) lcd.drawLine(x - 1, before, x, y, 3); before = y;
+    }
+  }
+}
+
+WHAT I WANT CHANGED:

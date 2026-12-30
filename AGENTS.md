@@ -10,7 +10,10 @@ with an ESP32-S3 driving its original screen and keypad.
 - The owner reported every stage of `screen_takeover_test` working, including text from the ESP32.
 - Toolchain: Arduino IDE 2.3.11, esp32 core 3.3.12, library 1.8.0 with the `HEX` fix.
 
-## Adding a feature (start here)
+## Changing keys or screens (simplest)
+Edit only `sketches/my_calculator/my_calculator.ino` and follow the rules in its `AI_PROMPT.txt`.
+
+## Adding a bigger feature
 Follow `docs/FRAMEWORK.md`: one new file in `sketches/calc_os` plus two lines in `calc_os.ino`. Do not change the framework files
 for an ordinary feature. Preview with `--keys` and look at the picture before handing it over.
 

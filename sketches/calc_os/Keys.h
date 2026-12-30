@@ -22,6 +22,7 @@ class Keys {
   }
   void stop() { enabled = false; while (busy) delay(1); }                       // the calculator needs the pins now
   bool next(Event &e) { if (tail == head) return false; e = queue[tail]; tail = (tail + 1) % SIZE; return true; }
+  const char *holdKeys = "09.E";                     // these do something else when held, so a tap counts when let go
   bool anyDown() const { return quiet < 4; }
 
  private:
@@ -33,7 +34,7 @@ class Keys {
   volatile bool enabled = false, busy = false, waitForRelease = true; bool ticking = false;
   uint8_t history[25]; bool on[25], held[25]; uint32_t since[25], repeated[25];
 
-  static bool waits(char k) { return k == '0' || k == '9' || k == '.' || k == 'E'; }   // these do something else when held
+  bool waits(char k) const { return strchr(holdKeys, k) != nullptr; }
   void push(char k, Kind kind) { int n = (head + 1) % SIZE; if (n != tail) { queue[head] = {k, kind}; head = n; } }
   void poll() {
     if (!enabled) return;

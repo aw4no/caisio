@@ -56,6 +56,7 @@ soldering, so a joint looks perfect but does not conduct.
 | Sketch | What it does |
 |---|---|
 | `wiring_check` | Start here. Finds wiring faults, then shows Hello |
+| `my_calculator` | **Simplest start:** one short file for what each key does and what the screen shows. Give `AI_PROMPT.txt` to any AI to change it. Simulation only so far |
 | `calc_os` | **The calculator system:** menu, calculator, graphs, AI answers, swap to the normal calculator. Add your own features as apps, see [docs/FRAMEWORK.md](docs/FRAMEWORK.md). Simulation only so far |
 | `screen_template` | **Copy this to make your own screens.** Includes `MathText.h` for symbols, powers and fractions |
 | `ai_screen` | **Paste any AI's answer and see it on the screen.** No code needed, see [docs/ANY_AI.md](docs/ANY_AI.md) |
