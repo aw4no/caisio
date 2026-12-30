@@ -23,6 +23,11 @@ once a second gave a clean screen on our unit. All the sketches now do this. If 
 #undef HEX
 ```
 
+## `expected identifier before numeric constant`
+
+A name in the code is one that Arduino already uses, such as `BIN` or `HEX`. Early copies of `MathText.h` had this mistake, so
+download the current ones. The preview tool now catches most of these.
+
 ## Upload problems
 
 - **No port:** choose it again in Tools > Port. Every newly opened sketch forgets it.

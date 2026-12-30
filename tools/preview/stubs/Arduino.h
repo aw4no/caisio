@@ -8,6 +8,27 @@
 #include <algorithm>
 #include "Print.h"
 using std::max; using std::min;
+// The real Arduino defines these too. They are here so that a clash shows up on the computer. HEX is missing on purpose:
+// the screen library 1.8.0 clashes with it, see docs/TROUBLESHOOTING.md.
+#define DEC 10
+#define OCT 8
+#define BIN 2
+#define TWO_PI 6.283185307179586
+#define HALF_PI 1.5707963267948966
+#define DEG_TO_RAD 0.017453292519943295
+#define RAD_TO_DEG 57.29577951308232
+#define LSBFIRST 0
+#define RISING 0x01
+#define FALLING 0x02
+#define CHANGE 0x03
+#define DISABLED 0x00
+#define degrees(rad) ((rad) * RAD_TO_DEG)
+#define radians(deg) ((deg) * DEG_TO_RAD)
+#define lowByte(w) ((uint8_t)((w) & 0xff))
+#define highByte(w) ((uint8_t)((w) >> 8))
+#define bitRead(value, bit) (((value) >> (bit)) & 0x01)
+#define bit(b) (1UL << (b))
+#define word(...) makeWord(__VA_ARGS__)
 #define PROGMEM
 #define IRAM_ATTR
 #define pgm_read_byte(a) (*(const uint8_t *)(a))
@@ -22,8 +43,9 @@ inline void delay(uint32_t ms) { simWait(ms * 1000.0); }
 inline void delayMicroseconds(uint32_t us) { simWait(us); }
 inline unsigned long millis() { return (unsigned long)(simNow() / 1000); }
 inline unsigned long micros() { return (unsigned long)simNow(); }
-inline void pinMode(int, int) {}
-inline void digitalWrite(int, int) {}
+inline int simMode[64], simLevel[64];                 // what the sketch set each pin to
+inline void pinMode(int p, int m) { simMode[p & 63] = m; }
+inline void digitalWrite(int p, int v) { simLevel[p & 63] = v; }
 inline int digitalRead(int pin) { return simPin(pin); }
 inline int analogReadMilliVolts(int) { return 0; }
 inline float temperatureRead() { return 41.5f; }

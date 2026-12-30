@@ -1,7 +1,9 @@
 // Shows any AI's answer on the calculator screen. Upload this once; no code is needed after that.
 // Then open tools/send/index.html in Chrome or Edge on the computer, paste the answer and press Send.
 // Pages turn by themselves until you press a key.
-// Keys: 6 or DOWN or EXE = next, 4 or DEL = back, 0 = first page, 5 = turn by itself on or off. BOOT: tap = next, hold = back.
+// Keys: 6 or DOWN or EXE = next, 4 or DEL = back, 0 = first page, 5 = turn by itself on or off.
+// Press 9 = use the normal calculator. Hold 9 for 2 seconds there, or tap BOOT, = back here. The answer is erased when you swap.
+// BOOT: tap = next, hold = back.
 // The answer lives in memory only and is gone when the power is cut. No Wi-Fi, no Bluetooth. Not for exams.
 // Arduino: ESP32S3 Dev Module, USB CDC On Boot: Enabled.
 #include <SPI.h>
@@ -11,6 +13,7 @@
 #include "MathText.h"
 #include "MathPage.h"
 #include "Keypad.h"
+#include "CasioMode.h"
 #ifdef SET_LOOP_TASK_STACK_SIZE
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);            // deeply nested formulas need more room than the usual 8 KB
 #endif
@@ -27,7 +30,7 @@ Ready. Open **tools/send** on the computer, paste an AI answer and press Send.
 
 # Keys
 - 6 = next, 4 = back
-- 0 = first page
+- 0 = first page, 9 = Casio
 - 5 = auto on or off
 
 $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$
@@ -63,6 +66,24 @@ void readUsb() {
   if (framed && millis() - lastByte > 5000) { framed = false; got = 0; }   // the sender stopped half way
 }
 
+void startEsp32() {
+  digitalWrite(7, LOW); pinMode(7, OUTPUT); digitalWrite(7, LOW);        // calculator's own chip off, always first
+  delay(200);
+  lcd.begin(250000);                                                     // slow, gentle signals suit long wires
+  for (int p : {8, 9, 10, 11, 12}) gpio_set_drive_capability((gpio_num_t)p, GPIO_DRIVE_CAP_0);
+  keys.begin();
+  strcpy(text, WELCOME); pages = doc.open(text); automatic = true; go(0);
+}
+bool casio = false;
+void startCasio() {
+  memset(text, 0, sizeof text); memset(in, 0, sizeof in); got = 0; framed = false;      // answers are not kept: not for exams
+  lcd.clear(); m.title("Casio mode"); m.text(4, 16, "Press ON to start it."); m.text(4, 32, "To come back: hold 9"); m.text(4, 45, "for 2 seconds.");
+  lcd.display(true); lcd.display(true);
+  delay(1500); while (keys.down()) delay(10);                            // wait until 9 is let go
+  casioStart(lcdSpi); casio = true;
+  Serial.println("Casio mode. Hold 9 for 2 seconds, or tap BOOT, to come back.");
+}
+
 void setup() {
   digitalWrite(7, LOW); pinMode(7, OUTPUT); digitalWrite(7, LOW);        // calculator's own chip off, always first
   delay(200);
@@ -70,13 +91,20 @@ void setup() {
   pinMode(0, INPUT_PULLUP);
   Serial.setRxBufferSize(4096); Serial.begin(115200);
   delay(200);
-  lcd.begin(250000);                                                     // slow, gentle signals suit long wires
-  for (int p : {8, 9, 10, 11, 12}) gpio_set_drive_capability((gpio_num_t)p, GPIO_DRIVE_CAP_0);
-  keys.begin();
-  strcpy(text, WELCOME); pages = doc.open(text); go(0);
+  startEsp32();
 }
 
 void loop() {
+  if (casio) {
+    while (Serial.available()) Serial.read();
+    bool boot = digitalRead(0) == LOW;
+    if (casioNineHeld() || boot) {
+      casio = false; startEsp32();
+      while (keys.down() || digitalRead(0) == LOW) delay(10);            // do not swap again on the same press
+      delay(50); keys.pressed(); wasDown = false;
+    }
+    return;
+  }
   readUsb();
   uint32_t now = millis();
   switch (keys.pressed()) {
@@ -84,6 +112,7 @@ void loop() {
     case '4': case KEY_DELETE: automatic = false; go(page - 1); break;
     case '0': automatic = false; go(0); break;
     case '5': automatic = !automatic; started = millis(); break;
+    case '9': startCasio(); return;
   }
   bool down = digitalRead(0) == LOW;
   if (down && !wasDown) { pressed = now; held = false; }

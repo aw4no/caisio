@@ -10,6 +10,10 @@ with an ESP32-S3 driving its original screen and keypad.
 - The owner reported every stage of `screen_takeover_test` working, including text from the ESP32.
 - Toolchain: Arduino IDE 2.3.11, esp32 core 3.3.12, library 1.8.0 with the `HEX` fix.
 
+## Adding a feature (start here)
+Follow `docs/FRAMEWORK.md`: one new file in `sketches/calc_os` plus two lines in `calc_os.ino`. Do not change the framework files
+for an ordinary feature. Preview with `--keys` and look at the picture before handing it over.
+
 ## Making screens
 To show an answer or a worked solution, write normal Markdown with LaTeX and follow `docs/ANY_AI.md`: no code is needed.
 For a new sketch or animation, read `docs/SCREEN_GUIDE.md` and `docs/MATHS_SYMBOLS.md` first. Write maths as LaTeX with `m.mathCentered` or `m.math`. Copy `sketches/screen_template`, then always render and look at the result before
@@ -20,13 +24,14 @@ handing it over: `python3 tools/preview/preview.py sketches/NAME --times 1,9,18 
 - Whether the IO13/IO14 wire to the ribbon VCC pad is needed. Keep setting both HIGH until tested.
 - SPI above 250 kHz is not reliable with our long wires. Demo frame rate on the real screen. Battery life.
 - The rest of the keypad: KPI1 and KPI2 wires, and where KPO4 and KPO5 are. See `docs/KEYPAD.md` for the 24 keys found.
+- `sketches/calc_os` and `Keypad.h` on the real unit, and swapping back from the normal calculator by holding 9 (`CasioMode.h`).
 - Everything in `pcb-untested/`.
 - `casio_screen_recorder` was only ever run with two broken wires, so its output from that time is not evidence.
 
 ## Next steps
 1. The owner is happy with the number keys for now and does not want more soldering. If he asks for more keys: avoid GPIO 26-37 (flash and PSRAM), and 0, 3, 45, 46 (boot pins).
-2. Use `Keypad.h` for input.
-3. Expression input, graphing, zoom and trace on 192 x 63.
+2. Get `calc_os` running on the real unit. Fix any compile error first.
+3. More apps, written with `docs/FRAMEWORK.md`.
 4. LiPo, protected charger, regulator, fitting it in the case.
 
 ## Working with the owner

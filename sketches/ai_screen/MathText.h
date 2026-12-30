@@ -75,7 +75,7 @@ class MathText {
   }
 
  private:
-  enum Kind : uint8_t { ORD, BIN, REL, OPEN, CLOSE, PUNCT, OP };           // decides the gaps around a symbol
+  enum Kind : uint8_t { ORD, BINARY, REL, OPEN, CLOSE, PUNCT, OP };           // decides the gaps around a symbol
   struct Command { const char *name; uint16_t code; uint8_t kind; };
   static const int MAX_COLS = 10, MAX_ROWS = 8, MAX_DEPTH = 20;
   CasioST75256 &lcd;
@@ -166,7 +166,7 @@ class MathText {
     char k[20]; snprintf(k, sizeof k, " %s ", w); return strstr(list, k) != nullptr;
   }
   static void spaces(const char *&s) { while (*s == ' ' || *s == '\n' || *s == '\r' || *s == '\t') s++; }
-  static void word(const char *&s, char *out, int size) {   // reads {word}
+  static void readName(const char *&s, char *out, int size) {   // reads {word}
     int n = 0; spaces(s); if (*s == '{') s++;
     while (*s && *s != '}') { if (n < size - 1) out[n++] = *s; s++; }
     if (*s) s++;
@@ -192,17 +192,17 @@ class MathText {
       if (!*s || *s == '}' || (stop && *s == stop) || (*s == '&' && !words) || (s[0] == '\\' && s[1] == '\\') || at(s, "end") || at(s, "right")) break;
       const char *look = s; Kind k = ORD; int p = bad;
       scripted(look, 0, 0, lv, color, false, k); bad = p;                 // measure first: the gap depends on the kind
-      if (k == BIN && (last < 0 || last == BIN || last == REL || last == OPEN || last == PUNCT || last == OP)) k = ORD;   // a minus sign, not a subtraction
+      if (k == BINARY && (last < 0 || last == BINARY || last == REL || last == OPEN || last == PUNCT || last == OP)) k = ORD;   // a minus sign, not a subtraction
       int gap = 0;
       if (!words && last >= 0) {
         if (k == REL || last == REL) gap = (k == last) ? 0 : lv ? 1 : 3;
-        else if (k == BIN || last == BIN) gap = lv ? 0 : 1;
+        else if (k == BINARY || last == BINARY) gap = lv ? 0 : 1;
         else if (last == PUNCT) gap = lv ? 0 : 2;
         else if (k == OP && last != OPEN) gap = lv ? 1 : 3;
         else if (last == OP && k != OPEN && k != CLOSE) gap = lv ? 1 : 3;
       }
       Box b = scripted(s, x + all.w + gap, base, lv, color, d, k);
-      b.w += gap; all = beside(all, b); last = (k == BIN && last < 0) ? ORD : k;
+      b.w += gap; all = beside(all, b); last = (k == BINARY && last < 0) ? ORD : k;
     }
     depth--; return all;
   }
@@ -269,7 +269,7 @@ class MathText {
     if (words) return glyph(c, x, base, lv, color, d);
     if (c == '~') return {6, 0, 0};
     if (c == '*') c = 0x2217;
-    if (strchr("+-", c) && c < 128) k = BIN;
+    if (strchr("+-", c) && c < 128) k = BINARY;
     else if (c < 128 && strchr("=<>:", c)) k = REL;
     else if (c < 128 && strchr("([", c)) k = OPEN;
     else if (c < 128 && strchr(")]!", c)) k = CLOSE;
@@ -344,9 +344,9 @@ class MathText {
 
   // \begin{...} ... \end{...}
   Box matrix(const char *&s, int x, int base, int lv, uint8_t color, bool d) {
-    char name[14], cols[16] = ""; word(s, name, sizeof name);
+    char name[14], cols[16] = ""; readName(s, name, sizeof name);
     int len = strlen(name); if (len && name[len - 1] == '*') name[len - 1] = 0;
-    if (!strcmp(name, "array")) word(s, cols, sizeof cols);
+    if (!strcmp(name, "array")) readName(s, cols, sizeof cols);
     bool cases = !strcmp(name, "cases"), lines = oneOf(name, " aligned align split gathered equation gather "); uint16_t L = 0, R = 0;
     if (!strcmp(name, "pmatrix")) L = '(', R = ')';
     else if (!strcmp(name, "bmatrix")) L = '[', R = ']';
@@ -382,7 +382,7 @@ class MathText {
         if (!more) break;
         s += 2; r++; c = 0; bu = lv ? 4 : 6; bd = 0;
       }
-      if (at(s, "end")) { s += 4; char skip[14]; word(s, skip, sizeof skip); } else { if (*s) s++; bad++; }
+      if (at(s, "end")) { s += 4; char skip[14]; readName(s, skip, sizeof skip); } else { if (*s) s++; bad++; }
       if (pass) {
         int right = cx[used] - (used && lines && (used - 1) % 2 == 0 ? 2 : 6);
         if (L) fence(L, x, top - 1, top + h, color, true);
@@ -413,7 +413,7 @@ class MathText {
       default: return glyph((uint8_t)w[0], x, base, lv, color, d);
     }
     if (oneOf(w, " tag label color textcolor ")) {   // not shown
-      char skip[24]; word(s, skip, sizeof skip); return none;
+      char skip[24]; readName(s, skip, sizeof skip); return none;
     }
     if (oneOf(w, " nonumber notag hline rm bf it mathstrut phantom left. null ")) return none;
     if (!strcmp(w, "substack")) { spaces(s); return arg(s, x, base, lv, color, d); }
@@ -474,7 +474,7 @@ class MathText {
     if (!strcmp(w, "mathbb") || !strcmp(w, "mathcal") || !strcmp(w, "mathscr") || !strcmp(w, "mathfrak")) {
       static const uint16_t BB[][2] = {{'R', 0x211D}, {'C', 0x2102}, {'Z', 0x2124}, {'N', 0x2115}, {'Q', 0x211A}, {'P', 0x2119}, {'H', 0x210D}},
         CAL[][2] = {{'L', 0x2112}, {'F', 0x2131}, {'H', 0x210B}, {'B', 0x212C}, {'E', 0x2130}, {'M', 0x2133}, {'R', 0x211B}, {'I', 0x2110}};
-      char a[4]; word(s, a, sizeof a); uint16_t c = a[0]; bool b0 = bold;
+      char a[4]; readName(s, a, sizeof a); uint16_t c = a[0]; bool b0 = bold;
       if (w[4] == 'b') { for (auto &p : BB) if (p[0] == c) c = p[1]; if (c < 128) bold = true; }
       else for (auto &p : CAL) if (p[0] == c) c = p[1];
       Box b = glyph(c, x, base, lv, color, d); bold = b0; return b;
@@ -519,7 +519,7 @@ class MathText {
     if (oneOf(w, " sin cos tan cot sec csc arcsin arccos arctan sinh cosh tanh coth sech csch ln log lg exp det dim ker rank tr deg gcd lcm arg mod Pr Re Im sgn erf erfc div grad curl Var Cov adj span proj Res sinc rect diag cis ")) {
       k = OP; return letters(w, x, base, lv, color, d);
     }
-    if (!strcmp(w, "bmod")) { k = BIN; return letters(" mod ", x, base, lv, color, d); }
+    if (!strcmp(w, "bmod")) { k = BINARY; return letters(" mod ", x, base, lv, color, d); }
     if (!strcmp(w, "implies") || !strcmp(w, "iff")) { k = REL; return glyph(w[1] == 'm' ? 0x21D2 : 0x21D4, x, base, lv, color, d); }
     if (!strcmp(w, "dots") || !strcmp(w, "ldots") || !strcmp(w, "dotsc")) { if (d) for (int i = 0; i < 3; i++) lcd.drawPixel(x + 1 + 3 * i, base, color); return {10, 0, 0}; }
     if (!strcmp(w, "cdots") || !strcmp(w, "dotsb")) { if (d) for (int i = 0; i < 3; i++) lcd.drawPixel(x + 1 + 3 * i, base - (lv ? 2 : 3), color); return {10, 3, 0}; }
@@ -566,15 +566,15 @@ class MathText {
       {"N", 0x2115, ORD}, {"Q", 0x211A, ORD}, {"backslash", 0x005C, ORD}, {"colon", 0x003A, ORD}, {"complement", 0x2201, ORD},
       {"blacktriangle", 0x25B2, ORD}, {"triangledown", 0x25BD, ORD}, {"blacktriangledown", 0x25BC, ORD}, {"bullet", 0x2022, ORD}, {"clubsuit", 0x2663, ORD},
       {"heartsuit", 0x2665, ORD}, {"spadesuit", 0x2660, ORD}, {"diamondsuit", 0x2666, ORD}, {"vert", 0x007C, ORD}, {"lvert", 0x007C, ORD},
-      {"rvert", 0x007C, ORD}, {"Vert", 0x2016, ORD}, {"lVert", 0x2016, ORD}, {"rVert", 0x2016, ORD}, {"times", 0x00D7, BIN},
-      {"div", 0x00F7, BIN}, {"cdot", 0x00B7, BIN}, {"ast", 0x2217, BIN}, {"circ", 0x2218, BIN}, {"pm", 0x00B1, BIN},
-      {"mp", 0x2213, BIN}, {"oplus", 0x2295, BIN}, {"ominus", 0x2296, BIN}, {"otimes", 0x2297, BIN}, {"odot", 0x2299, BIN},
-      {"oslash", 0x2298, BIN}, {"cup", 0x222A, BIN}, {"cap", 0x2229, BIN}, {"setminus", 0x2216, BIN}, {"wedge", 0x2227, BIN},
-      {"land", 0x2227, BIN}, {"vee", 0x2228, BIN}, {"lor", 0x2228, BIN}, {"veebar", 0x22BB, BIN}, {"xor", 0x22BB, BIN},
-      {"uplus", 0x228E, BIN}, {"sqcup", 0x2294, BIN}, {"sqcap", 0x2293, BIN}, {"ltimes", 0x22C9, BIN}, {"rtimes", 0x22CA, BIN},
-      {"bowtie", 0x22C8, BIN}, {"wr", 0x2240, BIN}, {"barwedge", 0x22BC, BIN}, {"nand", 0x22BC, BIN}, {"nor", 0x22BD, BIN},
-      {"triangleleft", 0x25C1, BIN}, {"triangleright", 0x25B7, BIN}, {"diamond", 0x22C4, BIN}, {"boxplus", 0x229E, BIN}, {"boxtimes", 0x22A0, BIN},
-      {"dotplus", 0x2214, BIN}, {"convolution", 0x2217, BIN}, {"leq", 0x2264, REL}, {"le", 0x2264, REL}, {"geq", 0x2265, REL},
+      {"rvert", 0x007C, ORD}, {"Vert", 0x2016, ORD}, {"lVert", 0x2016, ORD}, {"rVert", 0x2016, ORD}, {"times", 0x00D7, BINARY},
+      {"div", 0x00F7, BINARY}, {"cdot", 0x00B7, BINARY}, {"ast", 0x2217, BINARY}, {"circ", 0x2218, BINARY}, {"pm", 0x00B1, BINARY},
+      {"mp", 0x2213, BINARY}, {"oplus", 0x2295, BINARY}, {"ominus", 0x2296, BINARY}, {"otimes", 0x2297, BINARY}, {"odot", 0x2299, BINARY},
+      {"oslash", 0x2298, BINARY}, {"cup", 0x222A, BINARY}, {"cap", 0x2229, BINARY}, {"setminus", 0x2216, BINARY}, {"wedge", 0x2227, BINARY},
+      {"land", 0x2227, BINARY}, {"vee", 0x2228, BINARY}, {"lor", 0x2228, BINARY}, {"veebar", 0x22BB, BINARY}, {"xor", 0x22BB, BINARY},
+      {"uplus", 0x228E, BINARY}, {"sqcup", 0x2294, BINARY}, {"sqcap", 0x2293, BINARY}, {"ltimes", 0x22C9, BINARY}, {"rtimes", 0x22CA, BINARY},
+      {"bowtie", 0x22C8, BINARY}, {"wr", 0x2240, BINARY}, {"barwedge", 0x22BC, BINARY}, {"nand", 0x22BC, BINARY}, {"nor", 0x22BD, BINARY},
+      {"triangleleft", 0x25C1, BINARY}, {"triangleright", 0x25B7, BINARY}, {"diamond", 0x22C4, BINARY}, {"boxplus", 0x229E, BINARY}, {"boxtimes", 0x22A0, BINARY},
+      {"dotplus", 0x2214, BINARY}, {"convolution", 0x2217, BINARY}, {"leq", 0x2264, REL}, {"le", 0x2264, REL}, {"geq", 0x2265, REL},
       {"ge", 0x2265, REL}, {"neq", 0x2260, REL}, {"ne", 0x2260, REL}, {"approx", 0x2248, REL}, {"equiv", 0x2261, REL},
       {"sim", 0x223C, REL}, {"simeq", 0x2243, REL}, {"cong", 0x2245, REL}, {"propto", 0x221D, REL}, {"ll", 0x226A, REL},
       {"gg", 0x226B, REL}, {"lll", 0x22D8, REL}, {"ggg", 0x22D9, REL}, {"lesssim", 0x2272, REL}, {"gtrsim", 0x2273, REL},

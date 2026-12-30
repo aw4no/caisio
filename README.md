@@ -14,7 +14,7 @@ calculator for students in Vietnam who cannot afford a TI. Free to use, copy and
 | ESP32 draws on the original screen | **Works** on one real unit |
 | Maths and graphing demos | Written; every screen checked in simulation |
 | Reading the original keypad | **24 keys found** on one real unit. 7 wires are enough for 0 to 9, see [docs/KEYPAD.md](docs/KEYPAD.md). Most arrows and two rows still missing |
-| Calculator software (typing in your own functions) | Not started |
+| Calculator software (`calc_os`) | Written, checked in simulation, not yet run on the real unit |
 | Battery and fitting it in the case | Not started |
 | Custom 67 x 100 mm PCB | **Designed, never built or tested.** See the warning below |
 
@@ -56,6 +56,7 @@ soldering, so a joint looks perfect but does not conduct.
 | Sketch | What it does |
 |---|---|
 | `wiring_check` | Start here. Finds wiring faults, then shows Hello |
+| `calc_os` | **The calculator system:** menu, calculator, graphs, AI answers, swap to the normal calculator. Add your own features as apps, see [docs/FRAMEWORK.md](docs/FRAMEWORK.md). Simulation only so far |
 | `screen_template` | **Copy this to make your own screens.** Includes `MathText.h` for symbols, powers and fractions |
 | `ai_screen` | **Paste any AI's answer and see it on the screen.** No code needed, see [docs/ANY_AI.md](docs/ANY_AI.md) |
 | `maths_symbols` | Every symbol group, then formulas from 35 topics: calculus, statics, dynamics, circuits, quantum and more |
