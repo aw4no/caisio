@@ -13,7 +13,7 @@ calculator for students in Vietnam who cannot afford a TI. Free to use, copy and
 |---|---|
 | ESP32 draws on the original screen | **Works** on one real unit |
 | Maths and graphing demos | Written; every screen checked in simulation |
-| Reading the original keypad | **24 keys found** on one real unit, see [docs/KEYPAD.md](docs/KEYPAD.md). Arrows and two rows still missing |
+| Reading the original keypad | **24 keys found** on one real unit. 7 wires are enough for 0 to 9, see [docs/KEYPAD.md](docs/KEYPAD.md). Most arrows and two rows still missing |
 | Calculator software (typing in your own functions) | Not started |
 | Battery and fitting it in the case | Not started |
 | Custom 67 x 100 mm PCB | **Designed, never built or tested.** See the warning below |
